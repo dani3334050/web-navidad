@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Natalia · Navidad 2026</title>
+  <meta name="description" content="Un regalo navideño para Natalia con el mensaje original completo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- Nieve sutil de fondo -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Copos de nieve y bolitas de nieve flotantes con parallax 3D -->
+  <div class="floating-3d-layer" id="floating-3d-layer" aria-hidden="true">
+    <div class="snow-orb-3d snow-orb-3d--lg" data-depth="24" style="top: 16%; left: 7%;"></div>
+    <div class="snow-orb-3d snow-orb-3d--sm" data-depth="36" style="top: 28%; right: 10%;"></div>
+    <div class="snow-orb-3d snow-orb-3d--md" data-depth="20" style="top: 64%; left: 8%;"></div>
+    <div class="snow-orb-3d snow-orb-3d--sm" data-depth="40" style="top: 78%; right: 7%;"></div>
+
+    <div class="snowflake-3d snowflake-3d--lg" data-depth="34" style="top: 14%; right: 7%;">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M32 4v56M7.75 18l48.5 28M56.25 18L7.75 46" />
+        <path d="M25 11l7 7 7-7M25 53l7-7 7 7M11 25l7-3-3-7M53 39l-7 3 3 7M49 15l-3 7 7 3M15 49l3-7-7-3" />
+        <circle cx="32" cy="32" r="4.5" fill="currentColor" fill-opacity="0.25" />
+      </svg>
+    </div>
+
+    <div class="snowflake-3d snowflake-3d--md" data-depth="28" style="top: 46%; left: 5%;">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+        <path d="M32 5v54M8.6 18.5l46.8 27M55.4 18.5L8.6 45.5" />
+        <path
+          d="M26 12l6 6 6-6M26 52l6-6 6 6M13 26l6-3.5-2.5-6.5M51 38l-6 3.5 2.5 6.5M47.5 16l-2.5 6.5 6 3.5M16.5 48l2.5-6.5-6-3.5" />
+      </svg>
+    </div>
+
+    <div class="snowflake-3d snowflake-3d--sm" data-depth="44" style="top: 56%; right: 6%;">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+        <path d="M32 6v52M9.5 19l45 26M54.5 19l-45 26" />
+        <path d="M27 13l5 5 5-5M27 51l5-5 5 5M14 27l5-3-2-6M50 37l-5 3 2 6M47 17l-2 6 5 3M17 47l2-6-5-3" />
+      </svg>
+    </div>
+
+    <div class="snowflake-3d snowflake-3d--md" data-depth="30" style="top: 76%; left: 11%;">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M32 4v56M7.75 18l48.5 28M56.25 18L7.75 46" />
+        <path d="M25 11l7 7 7-7M25 53l7-7 7 7M11 25l7-3-3-7M53 39l-7 3 3 7M49 15l-3 7 7 3M15 49l3-7-7-3" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Música navideña y música especial de la carta -->
+  <audio id="bg-music" src="musica/navidad.mp3" loop preload="auto"></audio>
+  <audio id="letter-music" src="musica/carta.mp3" loop preload="auto"></audio>
+
+  <!-- Notificación elegante al abrir la carta -->
+  <aside id="letter-toast" class="letter-toast" role="status" aria-live="polite" aria-hidden="true">
+    <div class="toast-icon" aria-hidden="true">✉</div>
+    <div class="toast-copy">
+      <strong class="toast-title">Aviso enviado a <span data-sender>Daniel</span></strong>
+      <p class="toast-message">Se le notificó a <span data-sender>Daniel</span> que acabas de abrir su carta ✨</p>
+    </div>
+    <button id="toast-close-btn" class="toast-close" type="button" aria-label="Cerrar aviso">&times;</button>
+  </aside>
+
+  <!-- Burbujas flotantes Sí / No al mover o tocar la pantalla con la carta abierta -->
+  <div id="choice-bubbles" class="choice-bubbles" role="dialog" aria-label="Pregunta especial" aria-hidden="true">
+    <div class="choice-card">
+      <button id="choice-close-btn" class="choice-close" type="button" aria-label="Cerrar">&times;</button>
+      <div class="choice-sparkles" id="choice-sparkles" aria-hidden="true"></div>
+      <p class="choice-question" id="choice-question">¿Te gustó esta sorpresa?</p>
+      <div class="choice-actions" id="choice-actions">
+        <button id="bubble-yes" class="choice-bubble choice-bubble--yes" type="button">
+          Sí ✨
+        </button>
+        <button id="bubble-no" class="choice-bubble choice-bubble--no" type="button">
+          No
+        </button>
+      </div>
+
+      <form id="reply-form" class="reply-form is-hidden">
+        <p class="reply-heading">
+          ¡Sabía que dirías que sí! ✨<br />
+          <span>Escríbele algo a <span data-sender>Daniel</span>:</span>
+        </p>
+        <textarea id="reply-textarea" class="reply-textarea" rows="3" maxlength="800"
+          placeholder="Escribe aquí tu mensaje..." required></textarea>
+        <button id="reply-submit-btn" class="choice-bubble choice-bubble--yes reply-submit-btn" type="submit">
+          Enviar mensaje ✉
+        </button>
+      </form>
+
+      <p class="choice-celebration is-hidden" id="choice-celebration"></p>
+    </div>
+  </div>
+
+  <button id="music-toggle-btn" class="music-pill" type="button" aria-pressed="false"
+    aria-label="Activar o silenciar música">
+    <span class="music-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span id="music-label">Activar música</span>
+  </button>
+
+  <!-- Guirnalda superior de luces navideñas -->
+  <header class="lights-bar" aria-hidden="true">
+    <div class="lights-wire"></div>
+    <div class="lights-bulbs" id="lights-bulbs"></div>
+  </header>
+
+  <!-- Pantalla de bienvenida / Caja de regalo 3D real -->
+  <section id="gift-intro" class="gift-intro" aria-label="Apertura del regalo">
+    <div class="gift-card tilt-card">
+      <div class="card-glare" aria-hidden="true"></div>
+      <p class="gift-kicker">25 de diciembre · Bajo el árbol</p>
+      <h1 class="gift-title">Para <span data-recipient>Natalia</span></h1>
+      <p class="gift-subtitle">
+        De parte de <span data-sender>Daniel</span>. Aquí está el mensaje tal como nació.
+      </p>
+
+      <!-- Caja 3D verdadera con 6 caras y tapa animada (interactiva al tocar varias veces) -->
+      <div class="gift-3d-stage" id="gift-3d-stage" role="button" tabindex="0"
+        aria-label="Toca la caja varias veces para abrir tu regalo">
+        <div class="gift-sparkles" id="gift-sparkles" aria-hidden="true"></div>
+        <div class="gift-tap-ring" id="gift-tap-ring" aria-hidden="true"></div>
+        <div class="gift-3d-shadow" aria-hidden="true"></div>
+        <div class="box-3d-rig" id="box-3d-rig">
+          <div class="box-3d" id="box-3d">
+            <!-- Cuerpo de la caja alta carbón -->
+            <div class="box-face box-front"></div>
+            <div class="box-face box-back"></div>
+            <div class="box-face box-left"></div>
+            <div class="box-face box-right"></div>
+            <div class="box-face box-bottom"></div>
+            <div class="box-inner-glow" id="box-inner-glow"></div>
+
+            <!-- Tapa 3D que se abre hacia atrás -->
+            <div class="lid-3d" id="lid-3d">
+              <div class="lid-face lid-top">
+                <div class="bow-3d">
+                  <span class="bow-loop bow-loop--1"></span>
+                  <span class="bow-loop bow-loop--2"></span>
+                  <span class="bow-loop bow-loop--3"></span>
+                  <span class="bow-loop bow-loop--4"></span>
+                  <span class="bow-center"></span>
+                </div>
+              </div>
+              <div class="lid-face lid-front"></div>
+              <div class="lid-face lid-back"></div>
+              <div class="lid-face lid-left"></div>
+              <div class="lid-face lid-right"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gift-tap-prompt" aria-live="polite">
+        <p class="tap-instruction" id="tap-instruction">
+          Toca la caja varias veces para abrirla
+        </p>
+        <div class="tap-dots" id="tap-dots" aria-hidden="true">
+          <span class="tap-dot">✦</span>
+          <span class="tap-dot">✦</span>
+          <span class="tap-dot">✦</span>
+          <span class="tap-dot">✦</span>
+          <span class="tap-dot">✦</span>
+        </div>
+      </div>
+      <p class="gift-hint">Caja alta brillante color carbón · lazo marfil</p>
+    </div>
+  </section>
+
+  <!-- Contenido principal -->
+  <main id="main-content" class="main-content is-hidden">
+    <!-- Hero centrado -->
+    <section class="hero">
+      <div class="container hero-centered">
+        <div class="hero-badge">
+          <span class="pine-dot"></span>
+          <span>Feliz Navidad · 25 de diciembre</span>
+        </div>
+        <h1 class="hero-title">Para ti, <span data-recipient>Natalia</span></h1>
+        <p class="hero-lead" id="hero-subtitle"></p>
+        <div class="hero-actions">
+          <a href="#carta" class="btn-primary btn-link">Abrir la carta</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Carta en movimiento -> al abrirla revela el mensaje original -->
+    <section class="letter-section" id="carta">
+      <div class="container">
+        <!-- Sobre 3D en movimiento -->
+        <div class="envelope-stage reveal-3d" id="envelope-stage">
+          <div class="envelope-intro-copy">
+            <span class="letter-tag">Tienes una carta especial</span>
+            <h2 class="section-title">Una carta para <span data-recipient>Natalia</span></h2>
+            <p class="envelope-subtitle">Toca el sobre para abrirlo y leer el mensaje completo</p>
+          </div>
+
+          <div class="envelope-3d-wrap" id="envelope-trigger" role="button" tabindex="0"
+            aria-label="Toca el sobre para abrir la carta de Daniel">
+            <div class="envelope-shadow" aria-hidden="true"></div>
+            <div class="envelope-3d" id="envelope-3d">
+              <div class="envelope-back"></div>
+
+              <!-- Hoja que asoma al abrirse el sobre -->
+              <div class="envelope-peek-sheet">
+                <span class="peek-kicker">Para <span data-recipient>Natalia</span></span>
+                <div class="peek-lines">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <!-- Bolsillo frontal del sobre -->
+              <div class="envelope-pocket">
+                <div class="envelope-address">
+                  <span class="addr-label">Para:</span>
+                  <span class="addr-name" data-recipient>Natalia</span>
+                  <span class="addr-from">Con cariño, <span data-sender>Daniel</span></span>
+                </div>
+              </div>
+
+              <!-- Solapa superior 3D con sello de lacre -->
+              <div class="envelope-flap">
+                <div class="wax-seal">✦</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="envelope-cta-text">Toca la carta para abrirla ✉</p>
+        </div>
+
+        <!-- Papel de la carta (oculto hasta abrir el sobre) -->
+        <article class="letter-paper tilt-card is-hidden" id="letter-paper">
+          <div class="card-glare" aria-hidden="true"></div>
+          <div class="letter-seal" aria-hidden="true">✦</div>
+          <div class="letter-header">
+            <span class="letter-tag">El mensaje original</span>
+            <h2 class="letter-heading" id="letter-title">Lo que quería decirte</h2>
+          </div>
+
+          <div class="letter-body" id="letter-body">
+            <!-- Se llena desde datos.js -->
+          </div>
+
+          <footer class="letter-footer">
+            <p class="letter-signoff" id="letter-signoff">Con todo mi cariño,</p>
+            <p class="letter-signature" data-sender>Daniel</p>
+            <p class="letter-date" id="letter-date">Navidad 2026</p>
+            <button id="close-letter-btn" class="btn-ghost btn-small" type="button">
+              Guardar carta en el sobre
+            </button>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pie de página navideño -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="mini-tree" aria-hidden="true">▲</div>
+        <p class="footer-note" id="footer-note"></p>
+        <button id="replay-gift-btn" class="btn-ghost" type="button">
+          Volver a abrir el regalo
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="datos.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
